@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240">
+  <defs>
+    <linearGradient id="bg3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2a9d8f"/>
+      <stop offset="100%" stop-color="#264653"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="240" rx="16" fill="url(#bg3)"/>
+  <circle cx="310" cy="55" r="48" fill="rgba(255,255,255,0.12)"/>
+  <circle cx="90" cy="180" r="52" fill="rgba(255,255,255,0.10)"/>
+  <g transform="translate(200,112)">
+    <circle cx="0" cy="-8" r="52" fill="#fff"/>
+    <rect x="-28" y="-22" width="56" height="14" rx="7" fill="#e76f51"/>
+    <rect x="-30" y="-6" width="60" height="8" rx="4" fill="#2a9d8f"/>
+    <rect x="-28" y="4" width="56" height="10" rx="4" fill="#6f4e37"/>
+    <rect x="-26" y="16" width="52" height="10" rx="5" fill="#f4a261"/>
+  </g>
+  <text x="200" y="205" font-family="system-ui,sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">URBAN GRILL &amp; BOWLS</text>
+</svg>

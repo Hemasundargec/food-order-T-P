@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}My Orders{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1>My Orders</h1>
+        <p class="muted">Track your active deliveries and review past orders.</p>
+    </div>
+    <a href="{{ url_for('restaurants') }}" class="btn btn-primary">Order Again</a>
+</section>
+
+{% if orders %}
+    <div class="orders-stack">
+        {% for order in orders %}
+            <article class="card order-card">
+                <div class="order-head">
+                    <div>
+                        <h3>Order #{{ order.id }} &mdash; {{ order.restaurant_name }}</h3>
+                        <p class="muted small">Placed on {{ order.created_at }} &middot; {{ order.payment_method }}</p>
+                    </div>
+                    <span class="status-badge status-{{ order.status|lower|replace(' ', '-') }}">
+                        {{ order.status }}
+                    </span>
+                </div>
+
+                <div class="order-body">
+                    <ul class="order-items-list">
+                        {% for item in order['items'] %}
+                            <li>
+                                <span>{{ item.quantity }} &times; {{ item.item_name }} (${{ "%.2f"|format(item.unit_price) }})</span>
+                                <strong>${{ "%.2f"|format(item.subtotal) }}</strong>
+                            </li>
+                        {% endfor %}
+                    </ul>
+
+                    <div class="order-meta">
+                        <p><strong>Delivery Address:</strong> {{ order.delivery_address }}</p>
+                        <p><strong>Phone:</strong> {{ order.phone_number }}</p>
+                    </div>
+                </div>
+
+                <div class="order-foot">
+                    <span>Total Paid (COD)</span>
+                    <strong class="price">${{ "%.2f"|format(order.total_amount) }}</strong>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card empty-state">
+        <h2>No orders placed yet</h2>
+        <p class="muted">Once you place an order, you can track its live status right here.</p>
+        <a href="{{ url_for('restaurants') }}" class="btn btn-primary">Browse Restaurants</a>
+    </div>
+{% endif %}
+{% endblock %}

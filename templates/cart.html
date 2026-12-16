@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Your Cart{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1>Your Cart</h1>
+        <p class="muted">Review your items, adjust quantities, and place your Cash on Delivery order.</p>
+    </div>
+    <a href="{{ url_for('restaurants') }}" class="btn btn-outline">Add More Items</a>
+</section>
+
+{% if cart_items %}
+    <div class="cart-layout">
+        <div class="card cart-items-panel">
+            <h2>Cart Items (<span id="cartTotalCount">{{ total_count }}</span>)</h2>
+            <div class="cart-list" id="cartList">
+                {% for item in cart_items %}
+                    <div class="cart-row" data-cart-id="{{ item.cart_id }}">
+                        <img src="{{ item.image_url }}" alt="{{ item.food_name }}" class="cart-thumb">
+                        <div class="cart-info">
+                            <h3>{{ item.food_name }}</h3>
+                            <p class="muted small">{{ item.restaurant_name }} &middot; ${{ "%.2f"|format(item.unit_price) }} each</p>
+                            {% if not item.is_available or not item.restaurant_active %}
+                                <span class="status-badge status-cancelled">Currently Unavailable</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="cart-actions">
+                            <form method="POST" action="{{ url_for('update_cart_item', cart_id=item.cart_id) }}" class="qty-form">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="button" class="btn-qty js-qty-dec" aria-label="Decrease quantity">&minus;</button>
+                                <input
+                                    type="number"
+                                    name="quantity"
+                                    value="{{ item.quantity }}"
+                                    min="1"
+                                    max="50"
+                                    class="qty-input js-qty-value"
+                                    aria-label="Quantity"
+                                >
+                                <button type="button" class="btn-qty js-qty-inc" aria-label="Increase quantity">+</button>
+                                <button type="submit" class="btn btn-outline btn-sm js-qty-save">Update</button>
+                            </form>
+
+                            <strong class="line-subtotal" id="subtotal-{{ item.cart_id }}">${{ "%.2f"|format(item.subtotal) }}</strong>
+
+                            <form method="POST" action="{{ url_for('remove_cart_item', cart_id=item.cart_id) }}" class="remove-form">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                            </form>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <aside class="card checkout-panel">
+            <h2>Checkout Summary</h2>
+            <div class="summary-row">
+                <span>Total Items</span>
+                <strong id="summaryCount">{{ total_count }}</strong>
+            </div>
+            <div class="summary-row">
+                <span>Delivery Fee</span>
+                <strong>Free</strong>
+            </div>
+            <div class="summary-row summary-total">
+                <span>Total Amount</span>
+                <strong id="cartGrandTotal">${{ "%.2f"|format(total_amount) }}</strong>
+            </div>
+            <p class="cod-note">&#128181; Payment Method: <strong>Cash on Delivery (COD)</strong></p>
+
+            <form method="POST" action="{{ url_for('checkout') }}" class="form-stack" id="checkoutForm">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="form-group">
+                    <label for="delivery_address">Delivery Address</label>
+                    <textarea
+                        id="delivery_address"
+                        name="delivery_address"
+                        rows="3"
+                        placeholder="House/Flat No., Street, Landmark, City"
+                        minlength="5"
+                        maxlength="300"
+                        required
+                    >{{ delivery_address|default('') }}</textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone_number">Phone Number</label>
+                    <input
+                        type="tel"
+                        id="phone_number"
+                        name="phone_number"
+                        value="{{ phone_number|default('') }}"
+                        placeholder="e.g. +1 555-234-5678"
+                        minlength="7"
+                        maxlength="20"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">Place Order (Cash on Delivery)</button>
+            </form>
+        </aside>
+    </div>
+{% else %}
+    <div class="card empty-state">
+        <h2>Your cart is empty</h2>
+        <p class="muted">Browse restaurants and add delicious dishes to get started.</p>
+        <a href="{{ url_for('restaurants') }}" class="btn btn-primary">Explore Restaurants</a>
+    </div>
+{% endif %}
+{% endblock %}

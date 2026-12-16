@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<section class="page-header card welcome-banner">
+    <div>
+        <span class="role-pill">Admin Control Panel</span>
+        <h1>Welcome, {{ current_user.username }}!</h1>
+        <p class="muted">Manage restaurants, menu items, availability, prices, and customer orders.</p>
+    </div>
+    <div class="header-actions">
+        <a href="{{ url_for('admin_add_restaurant') }}" class="btn btn-primary">+ Add Restaurant</a>
+        <a href="{{ url_for('admin_add_food') }}" class="btn btn-outline">+ Add Food Item</a>
+    </div>
+</section>
+
+<section class="stats-grid">
+    <div class="card stat-card">
+        <span class="stat-label">Restaurants</span>
+        <strong class="stat-value">{{ stats.restaurants }}</strong>
+    </div>
+    <div class="card stat-card">
+        <span class="stat-label">Food Items</span>
+        <strong class="stat-value">{{ stats.food_items }}</strong>
+    </div>
+    <div class="card stat-card">
+        <span class="stat-label">Total Orders</span>
+        <strong class="stat-value">{{ stats.orders }}</strong>
+    </div>
+    <div class="card stat-card">
+        <span class="stat-label">Pending Orders</span>
+        <strong class="stat-value">{{ stats.pending_orders }}</strong>
+    </div>
+    <div class="card stat-card">
+        <span class="stat-label">Active Revenue</span>
+        <strong class="stat-value">${{ "%.2f"|format(stats.revenue) }}</strong>
+    </div>
+</section>
+
+<!-- Customer Orders Section -->
+<section class="section-block">
+    <div class="section-head">
+        <h2>Customer Orders ({{ orders|length }})</h2>
+    </div>
+    {% if orders %}
+        <div class="orders-stack">
+            {% for order in orders %}
+                <article class="card order-card">
+                    <div class="order-head">
+                        <div>
+                            <h3>Order #{{ order.id }} &mdash; {{ order.restaurant_name }}</h3>
+                            <p class="muted small">
+                                Customer: <strong>{{ order.customer_name }}</strong> ({{ order.customer_email }})
+                                &middot; {{ order.created_at }}
+                            </p>
+                        </div>
+                        <span class="status-badge status-{{ order.status|lower|replace(' ', '-') }}">
+                            {{ order.status }}
+                        </span>
+                    </div>
+
+                    <div class="order-body">
+                        <ul class="order-items-list">
+                            {% for item in order['items'] %}
+                                <li>
+                                    <span>{{ item.quantity }} &times; {{ item.item_name }} (${{ "%.2f"|format(item.unit_price) }})</span>
+                                    <strong>${{ "%.2f"|format(item.subtotal) }}</strong>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                        <div class="order-meta">
+                            <p><strong>Address:</strong> {{ order.delivery_address }}</p>
+                            <p><strong>Phone:</strong> {{ order.phone_number }} &middot; <strong>Payment:</strong> {{ order.payment_method }}</p>
+                        </div>
+                    </div>
+
+                    <div class="order-foot admin-order-foot">
+                        <strong class="price">Total: ${{ "%.2f"|format(order.total_amount) }}</strong>
+
+                        <form method="POST" action="{{ url_for('admin_update_order_status', order_id=order.id) }}" class="status-form">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <label for="status-{{ order.id }}" class="sr-only">Order Status</label>
+                            <select name="status" id="status-{{ order.id }}">
+                                {% for st in allowed_statuses %}
+                                    <option value="{{ st }}" {% if order.status == st %}selected{% endif %}>{{ st }}</option>
+                                {% endfor %}
+                            </select>
+                            <button type="submit" class="btn btn-primary btn-sm">Update Status</button>
+                        </form>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card empty-state">
+            <p>No customer orders yet.</p>
+        </div>
+    {% endif %}
+</section>
+
+<!-- Restaurants Management -->
+<section class="section-block">
+    <div class="section-head">
+        <h2>Restaurants ({{ restaurants|length }})</h2>
+        <a href="{{ url_for('admin_add_restaurant') }}" class="btn btn-primary btn-sm">+ Add Restaurant</a>
+    </div>
+    {% if restaurants %}
+        <div class="card table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Restaurant</th>
+                        <th>Cuisine</th>
+                        <th>Address</th>
+                        <th>Menu Items</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for rest in restaurants %}
+                        <tr>
+                            <td>
+                                <div class="table-item">
+                                    <img src="{{ rest.image_url }}" alt="{{ rest.name }}" class="table-thumb">
+                                    <strong>{{ rest.name }}</strong>
+                                </div>
+                            </td>
+                            <td>{{ rest.cuisine }}</td>
+                            <td>{{ rest.address }}</td>
+                            <td>{{ rest.food_count }}</td>
+                            <td>
+                                {% if rest.is_active %}
+                                    <span class="status-badge status-delivered">Active</span>
+                                {% else %}
+                                    <span class="status-badge status-cancelled">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td class="table-actions">
+                                <a href="{{ url_for('admin_edit_restaurant', restaurant_id=rest.id) }}" class="btn btn-outline btn-sm">Edit</a>
+                                <form method="POST" action="{{ url_for('admin_delete_restaurant', restaurant_id=rest.id) }}" class="inline-form js-confirm-delete" data-confirm="Delete restaurant '{{ rest.name }}' and all its menu items?">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="card empty-state">
+            <p>No restaurants created yet.</p>
+        </div>
+    {% endif %}
+</section>
+
+<!-- Food Items Management -->
+<section class="section-block">
+    <div class="section-head">
+        <h2>Food Items ({{ food_items|length }})</h2>
+        <a href="{{ url_for('admin_add_food') }}" class="btn btn-primary btn-sm">+ Add Food Item</a>
+    </div>
+    {% if food_items %}
+        <div class="card table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Dish</th>
+                        <th>Restaurant</th>
+                        <th>Price</th>
+                        <th>Availability</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for food in food_items %}
+                        <tr>
+                            <td>
+                                <div class="table-item">
+                                    <img src="{{ food.image_url }}" alt="{{ food.name }}" class="table-thumb">
+                                    <div>
+                                        <strong>{{ food.name }}</strong>
+                                        <p class="muted small">{{ food.description }}</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{ food.restaurant_name }}</td>
+                            <td><strong>${{ "%.2f"|format(food.price) }}</strong></td>
+                            <td>
+                                <form method="POST" action="{{ url_for('admin_toggle_food', food_id=food.id) }}" class="inline-form">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    {% if food.is_available %}
+                                        <button type="submit" class="status-badge status-delivered clickable-badge" title="Click to mark unavailable">Available</button>
+                                    {% else %}
+                                        <button type="submit" class="status-badge status-cancelled clickable-badge" title="Click to mark available">Unavailable</button>
+                                    {% endif %}
+                                </form>
+                            </td>
+                            <td class="table-actions">
+                                <a href="{{ url_for('admin_edit_food', food_id=food.id) }}" class="btn btn-outline btn-sm">Edit</a>
+                                <form method="POST" action="{{ url_for('admin_delete_food', food_id=food.id) }}" class="inline-form js-confirm-delete" data-confirm="Delete food item '{{ food.name }}'?">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="card empty-state">
+            <p>No food items added yet.</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

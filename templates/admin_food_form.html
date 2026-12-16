@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if mode == 'edit' else 'Add' }} Food Item{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+    <a href="{{ url_for('admin_dashboard') }}">&larr; Back to Admin Panel</a>
+</div>
+
+<section class="form-page">
+    <div class="card form-card">
+        <h1>{{ 'Edit Food Item' if mode == 'edit' else 'Add New Food Item' }}</h1>
+
+        <form method="POST" class="form-stack">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-group">
+                <label for="restaurant_id">Restaurant</label>
+                <select id="restaurant_id" name="restaurant_id" required>
+                    {% for rest in restaurants %}
+                        <option value="{{ rest.id }}" {% if food.restaurant_id == rest.id %}selected{% endif %}>
+                            {{ rest.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="name">Food Item Name</label>
+                <input type="text" id="name" name="name" value="{{ food.name }}" required minlength="2">
+            </div>
+
+            <div class="form-group">
+                <label for="price">Price ($)</label>
+                <input type="number" id="price" name="price" value="{{ food.price }}" step="0.01" min="0" required>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea id="description" name="description" rows="3" placeholder="Ingredients and portion details...">{{ food.description }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="image_url">Image URL or Local Path</label>
+                <input
+                    type="text"
+                    id="image_url"
+                    name="image_url"
+                    value="{{ food.image_url }}"
+                    placeholder="/static/images/pizza.svg or https://..."
+                >
+                <small class="muted">
+                    Presets: <code>/static/images/burger.svg</code>, <code>/static/images/pizza.svg</code>, <code>/static/images/pasta.svg</code>, <code>/static/images/biryani.svg</code>, <code>/static/images/salad.svg</code>, <code>/static/images/tacos.svg</code>
+                </small>
+            </div>
+
+            <label class="checkbox-row">
+                <input type="checkbox" name="is_available" {% if food.is_available %}checked{% endif %}>
+                <span>Available for customers to order</span>
+            </label>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    {{ 'Save Changes' if mode == 'edit' else 'Add Food Item' }}
+                </button>
+                <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

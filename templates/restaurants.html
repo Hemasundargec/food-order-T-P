@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Restaurants{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1>Explore Restaurants</h1>
+        <p class="muted">Browse menus or search for your favorite dish or restaurant.</p>
+    </div>
+
+    <form method="GET" action="{{ url_for('restaurants') }}" class="search-bar">
+        <input
+            type="search"
+            name="q"
+            id="liveSearchInput"
+            value="{{ search_query }}"
+            placeholder="Search restaurants, cuisines, or dishes..."
+            aria-label="Search restaurants and food items"
+        >
+        <button type="submit" class="btn btn-primary">Search</button>
+        {% if search_query %}
+            <a href="{{ url_for('restaurants') }}" class="btn btn-outline">Clear</a>
+        {% endif %}
+    </form>
+</section>
+
+{% if search_query %}
+    <section class="section-block">
+        <h2>Matching Dishes for "{{ search_query }}"</h2>
+        {% if matching_foods %}
+            <div class="card-grid">
+                {% for food in matching_foods %}
+                    <article class="card food-card searchable-card" data-search="{{ food.name|lower }} {{ food.description|lower }} {{ food.restaurant_name|lower }}">
+                        <img src="{{ food.image_url }}" alt="{{ food.name }}" class="card-img">
+                        <div class="card-body">
+                            <span class="tag">{{ food.restaurant_name }}</span>
+                            <h3>{{ food.name }}</h3>
+                            <p class="muted">{{ food.description }}</p>
+                            <div class="card-footer">
+                                <strong class="price">${{ "%.2f"|format(food.price) }}</strong>
+                                {% if current_user.role == 'customer' %}
+                                    <form method="POST" action="{{ url_for('add_to_cart') }}" class="add-cart-form">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <input type="hidden" name="food_item_id" value="{{ food.id }}">
+                                        <input type="hidden" name="quantity" value="1">
+                                        <input type="hidden" name="next" value="{{ request.full_path }}">
+                                        <button type="submit" class="btn btn-primary btn-sm">Add to Cart</button>
+                                    </form>
+                                {% else %}
+                                    <a href="{{ url_for('restaurant_menu', restaurant_id=food.restaurant_id) }}" class="btn btn-outline btn-sm">View Menu</a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="card empty-state">
+                <p>No dishes matched "{{ search_query }}".</p>
+            </div>
+        {% endif %}
+    </section>
+{% endif %}
+
+<section class="section-block">
+    <h2>{% if search_query %}Matching Restaurants{% else %}Available Restaurants{% endif %}</h2>
+    {% if restaurants %}
+        <div class="card-grid" id="restaurantGrid">
+            {% for rest in restaurants %}
+                <article class="card food-card searchable-card" data-search="{{ rest.name|lower }} {{ rest.cuisine|lower }} {{ rest.description|lower }}">
+                    <img src="{{ rest.image_url }}" alt="{{ rest.name }}" class="card-img">
+                    <div class="card-body">
+                        <span class="tag">{{ rest.cuisine }}</span>
+                        <h3>{{ rest.name }}</h3>
+                        <p class="muted">{{ rest.description }}</p>
+                        <p class="meta-line">&#128205; {{ rest.address }}</p>
+                        <div class="card-footer">
+                            <span class="muted">{{ rest.item_count }} available items</span>
+                            <a href="{{ url_for('restaurant_menu', restaurant_id=rest.id) }}" class="btn btn-primary btn-sm">
+                                View Menu
+                            </a>
+                        </div>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card empty-state">
+            <p>No restaurants found{% if search_query %} for "{{ search_query }}"{% endif %}.</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

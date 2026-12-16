@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#d62828"/>
+      <stop offset="100%" stop-color="#f77f00"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="240" rx="16" fill="url(#bg2)"/>
+  <circle cx="80" cy="60" r="50" fill="rgba(255,255,255,0.12)"/>
+  <circle cx="320" cy="180" r="60" fill="rgba(255,255,255,0.12)"/>
+  <g transform="translate(200,112)">
+    <circle cx="0" cy="-8" r="52" fill="#fff"/>
+    <circle cx="0" cy="-8" r="38" fill="#fcbf49"/>
+    <circle cx="-12" cy="-18" r="7" fill="#d62828"/>
+    <circle cx="14" cy="-12" r="7" fill="#d62828"/>
+    <circle cx="0" cy="8" r="7" fill="#d62828"/>
+    <circle cx="-16" cy="4" r="4" fill="#2a9d8f"/>
+    <circle cx="14" cy="10" r="4" fill="#2a9d8f"/>
+  </g>
+  <text x="200" y="205" font-family="system-ui,sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">NAPOLI PIZZA HOUSE</text>
+</svg>

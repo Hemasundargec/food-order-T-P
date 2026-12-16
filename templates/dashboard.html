@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<section class="page-header card welcome-banner">
+    <div>
+        <span class="role-pill">{{ current_user.role|capitalize }} Account</span>
+        <h1>Welcome, {{ current_user.username }}!</h1>
+        <p class="muted">Signed in as {{ current_user.email }}</p>
+    </div>
+    <div class="header-actions">
+        {% if current_user.role == 'admin' %}
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-primary">Open Admin Panel</a>
+        {% else %}
+            <a href="{{ url_for('restaurants') }}" class="btn btn-primary">Browse Restaurants</a>
+            <a href="{{ url_for('view_cart') }}" class="btn btn-outline">View Cart ({{ cart_count }})</a>
+        {% endif %}
+    </div>
+</section>
+
+{% if current_user.role == 'admin' %}
+    <section class="stats-grid">
+        <div class="card stat-card">
+            <span class="stat-label">Restaurants</span>
+            <strong class="stat-value">{{ stats.restaurants }}</strong>
+        </div>
+        <div class="card stat-card">
+            <span class="stat-label">Menu Items</span>
+            <strong class="stat-value">{{ stats.food_items }}</strong>
+        </div>
+        <div class="card stat-card">
+            <span class="stat-label">Total Orders</span>
+            <strong class="stat-value">{{ stats.orders }}</strong>
+        </div>
+        <div class="card stat-card">
+            <span class="stat-label">Pending Orders</span>
+            <strong class="stat-value">{{ stats.pending_orders }}</strong>
+        </div>
+    </section>
+
+    <section class="card section-card">
+        <h2>Quick Admin Actions</h2>
+        <div class="quick-actions">
+            <a href="{{ url_for('admin_add_restaurant') }}" class="btn btn-primary">+ Add Restaurant</a>
+            <a href="{{ url_for('admin_add_food') }}" class="btn btn-outline">+ Add Food Item</a>
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline">Manage Customer Orders</a>
+        </div>
+    </section>
+{% else %}
+    <section class="stats-grid">
+        <div class="card stat-card">
+            <span class="stat-label">Available Restaurants</span>
+            <strong class="stat-value">{{ stats.restaurants }}</strong>
+        </div>
+        <div class="card stat-card">
+            <span class="stat-label">Items in Cart</span>
+            <strong class="stat-value">{{ cart_count }}</strong>
+        </div>
+        <div class="card stat-card">
+            <span class="stat-label">Your Orders</span>
+            <strong class="stat-value">{{ stats.orders }}</strong>
+        </div>
+    </section>
+
+    <section class="section-block">
+        <div class="section-head">
+            <h2>Popular Restaurants</h2>
+            <a href="{{ url_for('restaurants') }}" class="link-arrow">See all restaurants &rarr;</a>
+        </div>
+        {% if restaurants %}
+            <div class="card-grid">
+                {% for rest in restaurants %}
+                    <article class="card food-card">
+                        <img src="{{ rest.image_url }}" alt="{{ rest.name }}" class="card-img">
+                        <div class="card-body">
+                            <span class="tag">{{ rest.cuisine }}</span>
+                            <h3>{{ rest.name }}</h3>
+                            <p class="muted">{{ rest.description }}</p>
+                            <a href="{{ url_for('restaurant_menu', restaurant_id=rest.id) }}" class="btn btn-primary btn-sm">
+                                View Menu ({{ rest.item_count }} items)
+                            </a>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="card empty-state">
+                <p>No restaurants are available right now.</p>
+            </div>
+        {% endif %}
+    </section>
+
+    <section class="section-block">
+        <div class="section-head">
+            <h2>Recent Orders</h2>
+            <a href="{{ url_for('customer_orders') }}" class="link-arrow">View full history &rarr;</a>
+        </div>
+        {% if recent_orders %}
+            <div class="card table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Order #</th>
+                            <th>Restaurant</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Placed At</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in recent_orders %}
+                            <tr>
+                                <td>#{{ order.id }}</td>
+                                <td>{{ order.restaurant_name }}</td>
+                                <td>${{ "%.2f"|format(order.total_amount) }}</td>
+                                <td><span class="status-badge status-{{ order.status|lower|replace(' ', '-') }}">{{ order.status }}</span></td>
+                                <td>{{ order.created_at }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="card empty-state">
+                <p>You haven't placed any orders yet. <a href="{{ url_for('restaurants') }}">Start exploring menus!</a></p>
+            </div>
+        {% endif %}
+    </section>
+{% endif %}
+{% endblock %}
